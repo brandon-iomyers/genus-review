@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scorpion Genus Database Reviewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid #2d2d2d;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            padding: 40px;
+            background: #252525;
+            border-bottom: 2px solid #333;
+        }
+
+        .upload-area {
+            background: #2d2d2d;
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #e0e0e0;
+        }
+
+        .upload-area:hover {
+            border-color: #8b9cf6;
+            background: #353535;
+        }
+
+        .upload-area.dragover {
+            background: #3a3a5a;
+            border-color: #8b9cf6;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #8b9cf6;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #3d3d3d;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-top: 20px;
+            resize: vertical;
+            background: #2d2d2d;
+            color: #e0e0e0;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        .nav-search::placeholder {
+            color: #666;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px 40px;
+            background: #252525;
+            border-bottom: 2px solid #333;
+        }
+
+        .stat-card {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid #3d3d3d;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #8b9cf6;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .navigation {
+            position: sticky;
+            top: 0;
+            background: #1e1e1e;
+            padding: 20px 40px;
+            border-bottom: 2px solid #333;
+            z-index: 100;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-search {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 15px;
+            border: 2px solid #3d3d3d;
+            border-radius: 6px;
+            font-size: 1em;
+            background: #2d2d2d;
+            color: #e0e0e0;
+        }
+
+        .nav-search:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .nav-filter {
+            padding: 10px 15px;
+            border: 2px solid #3d3d3d;
+            border-radius: 6px;
+            font-size: 1em;
+            background: #2d2d2d;
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+
+        .nav-filter:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .content {
+            padding: 40px;
+            background: #1e1e1e;
+        }
+
+        .genus-card {
+            background: #252525;
+            border: 2px solid #3d3d3d;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .genus-card:hover {
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .genus-card.flagged-verify {
+            background: #3a3520;
+            border: 3px solid #ffd54f;
+            box-shadow: 0 2px 12px rgba(255, 213, 79, 0.3);
+        }
+
+        .genus-card.flagged-remove {
+            background: #3d2020;
+            border: 3px solid #ef5350;
+            box-shadow: 0 2px 12px rgba(239, 83, 80, 0.3);
+        }
+
+        /* Review status system */
+        .genus-card.status-approved {
+            border-left: 6px solid #4caf50;
+        }
+
+        .genus-card.status-needs-review {
+            border-left: 6px solid #ffd54f;
+        }
+
+        .genus-card.status-needs-removal {
+            border-left: 6px solid #ef5350;
+        }
+
+        .genus-card.collapsed {
+            max-height: 120px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .genus-card.collapsed:hover {
+            background: #2d2d2d;
+        }
+
+        .genus-card.collapsed .card-content {
+            display: none;
+        }
+
+        .genus-card.collapsed .collapse-indicator::before {
+            content: '▼ Click to expand';
+        }
+
+        .collapse-indicator {
+            text-align: center;
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 10px;
+            font-style: italic;
+            display: none;
+        }
+
+        .genus-card.collapsed .collapse-indicator {
+            display: block;
+        }
+
+        .review-status-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #3d3d3d;
+        }
+
+        .review-status-label {
+            color: #b0b0b0;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            display: block;
+        }
+
+        .review-status-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .review-status-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 16px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+            background: #3d3d3d;
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        .review-status-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .review-status-btn.approved {
+            border-color: #3d3d3d;
+        }
+
+        .review-status-btn.approved.active {
+            background: #1f3d20;
+            color: #81c784;
+            border-color: #4caf50;
+            box-shadow: 0 0 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .review-status-btn.needs-review {
+            border-color: #3d3d3d;
+        }
+
+        .review-status-btn.needs-review.active {
+            background: #3a3520;
+            color: #ffd54f;
+            border-color: #ffd54f;
+            box-shadow: 0 0 12px rgba(255, 213, 79, 0.3);
+        }
+
+        .review-status-btn.needs-removal {
+            border-color: #3d3d3d;
+        }
+
+        .review-status-btn.needs-removal.active {
+            background: #3d2020;
+            color: #ef9a9a;
+            border-color: #ef5350;
+            box-shadow: 0 0 12px rgba(239, 83, 80, 0.3);
+        }
+
+        .status-badge-header {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 700;
+            margin-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge-header.approved {
+            background: #1f3d20;
+            color: #81c784;
+            border: 1px solid #4caf50;
+        }
+
+        .status-badge-header.needs-review {
+            background: #3a3520;
+            color: #ffd54f;
+            border: 1px solid #ffd54f;
+        }
+
+        .status-badge-header.needs-removal {
+            background: #3d2020;
+            color: #ef9a9a;
+            border: 1px solid #ef5350;
+        }
+
+        .collapse-btn {
+            background: #3d3d3d;
+            color: #a0a0a0;
+            border: 1px solid #555;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+
+        .collapse-btn:hover {
+            background: #4d4d4d;
+            color: #e0e0e0;
+        }
+
+        .flag-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .flag-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .flag-btn-verify {
+            background: #6b5d27;
+            color: #ffd54f;
+            border: 1px solid #ffd54f;
+        }
+
+        .flag-btn-verify:hover {
+            background: #8a7930;
+            transform: translateY(-2px);
+        }
+
+        .flag-btn-verify.active {
+            background: #ffd54f;
+            color: #1e1e1e;
+            box-shadow: 0 0 12px rgba(255, 213, 79, 0.5);
+        }
+
+        .flag-btn-remove {
+            background: #6b2727;
+            color: #ef9a9a;
+            border: 1px solid #ef5350;
+        }
+
+        .flag-btn-remove:hover {
+            background: #8a3030;
+            transform: translateY(-2px);
+        }
+
+        .flag-btn-remove.active {
+            background: #ef5350;
+            color: white;
+            box-shadow: 0 0 12px rgba(239, 83, 80, 0.5);
+        }
+
+        .flag-btn-clear {
+            background: #3d3d3d;
+            color: #a0a0a0;
+            border: 1px solid #555;
+            padding: 8px 12px;
+        }
+
+        .flag-btn-clear:hover {
+            background: #4d4d4d;
+            color: #e0e0e0;
+        }
+
+        .flag-status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .flag-status-verify {
+            background: #ffd54f;
+            color: #1e1e1e;
+        }
+
+        .flag-status-remove {
+            background: #ef5350;
+            color: white;
+        }
+
+        .export-section {
+            padding: 20px 40px;
+            background: #252525;
+            border-bottom: 2px solid #333;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .save-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #1e1e1e;
+            border-radius: 6px;
+            border: 2px solid #3d3d3d;
+            font-size: 0.9em;
+        }
+
+        .save-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
+        }
+
+        .save-indicator.saving {
+            background: #ffd54f;
+            box-shadow: 0 0 8px rgba(255, 213, 79, 0.6);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .save-indicator.error {
+            background: #ef5350;
+            box-shadow: 0 0 8px rgba(239, 83, 80, 0.6);
+        }
+
+        .save-text {
+            color: #a0a0a0;
+        }
+
+        .save-time {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .session-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            margin: 0;
+            font-size: 1em;
+            padding: 12px 24px;
+            box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+        }
+
+        .session-btn:hover {
+            box-shadow: 0 4px 16px rgba(40, 167, 69, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .session-upload {
+            display: none;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            margin: 0;
+        }
+
+        .export-btn:hover {
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .clear-all-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            margin: 0;
+        }
+
+        .clear-all-btn:hover {
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        .flag-summary {
+            color: #a0a0a0;
+            font-size: 0.95em;
+            margin-left: auto;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .flag-summary strong {
+            color: #e0e0e0;
+            margin: 0 4px;
+        }
+
+        .flag-summary .verify-count {
+            color: #ffd54f;
+        }
+
+        .flag-summary .remove-count {
+            color: #ef9a9a;
+        }
+
+        /* Text highlighting styles */
+        .highlight-verify {
+            background: rgba(255, 213, 79, 0.35);
+            border-bottom: 2px solid #ffd54f;
+            cursor: pointer;
+            position: relative;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .highlight-remove {
+            background: rgba(239, 83, 80, 0.35);
+            border-bottom: 2px solid #ef5350;
+            cursor: pointer;
+            position: relative;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+
+        .highlight-verify:hover {
+            background: rgba(255, 213, 79, 0.5);
+        }
+
+        .highlight-remove:hover {
+            background: rgba(239, 83, 80, 0.5);
+        }
+
+        /* Modal for adding highlights with notes */
+        .highlight-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .highlight-modal.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: #1e1e1e;
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: #8b9cf6;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3d3d3d;
+        }
+
+        .modal-header h3 {
+            color: #e0e0e0;
+            margin-bottom: 10px;
+        }
+
+        .modal-selected-text {
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 6px;
+            color: #a0a0a0;
+            font-style: italic;
+            margin-top: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-field {
+            margin-bottom: 20px;
+        }
+
+        .modal-field label {
+            display: block;
+            color: #b0b0b0;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .modal-flag-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-flag-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+            background: #3d3d3d;
+            color: #a0a0a0;
+        }
+
+        .modal-flag-btn.selected {
+            transform: scale(1.05);
+        }
+
+        .modal-flag-btn.verify {
+            border-color: #3d3d3d;
+        }
+
+        .modal-flag-btn.verify.selected {
+            background: #6b5d27;
+            color: #ffd54f;
+            border-color: #ffd54f;
+        }
+
+        .modal-flag-btn.remove {
+            border-color: #3d3d3d;
+        }
+
+        .modal-flag-btn.remove.selected {
+            background: #6b2727;
+            color: #ef9a9a;
+            border-color: #ef5350;
+        }
+
+        .modal-notes {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #3d3d3d;
+            border-radius: 6px;
+            background: #1e1e1e;
+            color: #e0e0e0;
+            font-family: inherit;
+            font-size: 0.95em;
+            resize: vertical;
+        }
+
+        .modal-notes:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-notes::placeholder {
+            color: #666;
+        }
+
+        .modal-divider {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #3d3d3d;
+            position: relative;
+        }
+
+        .modal-divider-text {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d2d2d;
+            padding: 0 10px;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .dictionary-section {
+            margin-bottom: 20px;
+        }
+
+        .dictionary-lookup-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dictionary-lookup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .dictionary-lookup-btn:disabled {
+            background: #3d3d3d;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .dictionary-results {
+            margin-top: 15px;
+            padding: 15px;
+            background: #1e1e1e;
+            border-radius: 8px;
+            border: 2px solid #3d3d3d;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .dictionary-results.visible {
+            display: block;
+        }
+
+        .dictionary-results::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dictionary-results::-webkit-scrollbar-track {
+            background: #2d2d2d;
+            border-radius: 3px;
+        }
+
+        .dictionary-results::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .dictionary-results::-webkit-scrollbar-thumb:hover {
+            background: #8b9cf6;
+        }
+
+        .dictionary-word {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #8b9cf6;
+            margin-bottom: 10px;
+        }
+
+        .dictionary-phonetic {
+            color: #a0a0a0;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .dictionary-meaning {
+            margin-bottom: 15px;
+        }
+
+        .dictionary-pos {
+            display: inline-block;
+            background: #3d3d3d;
+            color: #8b9cf6;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .dictionary-definition {
+            color: #d0d0d0;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            padding-left: 15px;
+            border-left: 3px solid #667eea;
+        }
+
+        .dictionary-example {
+            color: #a0a0a0;
+            font-style: italic;
+            padding-left: 20px;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .dictionary-example::before {
+            content: "e.g., ";
+            font-weight: 600;
+            color: #8b9cf6;
+        }
+
+        .dictionary-error {
+            color: #ef9a9a;
+            padding: 15px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .dictionary-loading {
+            color: #8b9cf6;
+            padding: 15px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .dictionary-loading::after {
+            content: '...';
+            animation: ellipsis 1.5s infinite;
+        }
+
+        @keyframes ellipsis {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .modal-btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-btn-cancel {
+            background: #3d3d3d;
+            color: #a0a0a0;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #4d4d4d;
+        }
+
+        /* Highlight details tooltip */
+        .highlight-note-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            margin-left: 4px;
+            vertical-align: middle;
+            box-shadow: 0 0 4px rgba(102, 126, 234, 0.8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .highlight-popup {
+            position: fixed;
+            background: #2d2d2d;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 12px 16px;
+            max-width: 300px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            display: none;
+            color: #e0e0e0;
+            font-size: 0.9em;
+        }
+
+        .highlight-popup.visible {
+            display: block;
+        }
+
+        .highlight-popup-type {
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .highlight-popup-type.verify {
+            color: #ffd54f;
+        }
+
+        .highlight-popup-type.remove {
+            color: #ef9a9a;
+        }
+
+        .highlight-popup-note {
+            color: #b0b0b0;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .highlight-popup-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #3d3d3d;
+        }
+
+        .highlight-popup-btn {
+            flex: 1;
+            padding: 4px 8px;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            background: #3d3d3d;
+            color: #a0a0a0;
+            cursor: pointer;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        .highlight-popup-btn:hover {
+            background: #4d4d4d;
+            color: #e0e0e0;
+        }
+
+        .genus-header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .genus-name {
+            font-size: 2em;
+            font-style: italic;
+            color: #e0e0e0;
+            margin-bottom: 5px;
+        }
+
+        .genus-authority {
+            color: #a0a0a0;
+            font-size: 1.1em;
+        }
+
+        .genus-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            background: #2d2d2d;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            border: 1px solid #3d3d3d;
+            color: #e0e0e0;
+        }
+
+        .family-badge {
+            background: #1a3a52;
+            border-color: #2b5a7d;
+            color: #64b5f6;
+            font-weight: 600;
+        }
+
+        .species-badge {
+            background: #3a1f47;
+            border-color: #5a3068;
+            color: #ce93d8;
+            font-weight: 600;
+        }
+
+        .quality-flags {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .flag {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .flag-warning {
+            background: #3d3520;
+            color: #ffd54f;
+            border: 1px solid #6b5d27;
+        }
+
+        .flag-error {
+            background: #3d2020;
+            color: #ef9a9a;
+            border: 1px solid #6b2727;
+        }
+
+        .flag-success {
+            background: #1f3d20;
+            color: #81c784;
+            border: 1px solid #2d6b2f;
+        }
+
+        .flag-info {
+            background: #1f2d3d;
+            color: #81b6c7;
+            border: 1px solid #2d4a6b;
+        }
+
+        .field {
+            margin-bottom: 25px;
+        }
+
+        .field-label {
+            font-weight: 700;
+            color: #b0b0b0;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-icon {
+            color: #8b9cf6;
+        }
+
+        .field-content {
+            color: #d0d0d0;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+
+        .field-content.long-text {
+            text-align: justify;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            background: #2d2d2d;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .field-content a {
+            color: #8b9cf6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .field-content a:hover {
+            text-decoration: underline;
+            color: #a8b8ff;
+        }
+
+        .citations {
+            background: #3a3520;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #ffd54f;
+            font-size: 0.95em;
+            color: #e0d8b0;
+        }
+
+        .no-data {
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .index {
+            columns: 4;
+            column-gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .index-item {
+            break-inside: avoid;
+            padding: 8px 0;
+        }
+
+        .index-link {
+            color: #8b9cf6;
+            text-decoration: none;
+            font-style: italic;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .index-link:hover {
+            text-decoration: underline;
+            color: #a8b8ff;
+        }
+
+        .index-family {
+            font-size: 0.85em;
+            color: #888;
+            font-style: normal;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .back-to-top:hover {
+            background: #8b9cf6;
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .index {
+                columns: 2;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            .nav-search {
+                width: 100%;
+            }
+
+            .flag-summary {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                margin-left: 0;
+            }
+
+            .export-section {
+                flex-direction: column;
+            }
+
+            .export-section button {
+                width: 100%;
+            }
+        }
+
+        .error-message {
+            background: #3d2020;
+            color: #ef9a9a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px;
+            border: 2px solid #6b2727;
+        }
+
+        .error-message h3 {
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #8b9cf6;
+        }
+
+        .formulaic-check {
+            background: #3d3520;
+            border-left: 4px solid #ffd54f;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #e0d8b0;
+        }
+
+        h2, h3 {
+            color: #e0e0e0;
+        }
+
+        hr {
+            border-color: #3d3d3d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦂 Scorpion Genus Database Reviewer</h1>
+            <p>Taxonomic Data Quality Control & Review Tool v2.1</p>
+            <p style="font-size: 0.9em; opacity: 0.85; margin-top: 8px;">💾 <strong>IMPORTANT:</strong> Click "Save Session" regularly to download your work!</p>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <h2>Upload Your CSV Database</h2>
+                <p style="margin: 10px 0;">Drag and drop your CSV file here, or click to browse</p>
+                <input type="file" id="fileInput" accept=".csv,.txt">
+                <button onclick="document.getElementById('fileInput').click()">Choose File</button>
+            </div>
+
+            <div style="text-align: center; margin: 20px 0; color: #888;">
+                <strong>— OR —</strong>
+            </div>
+
+            <div>
+                <h3 style="margin-bottom: 10px; color: #e0e0e0;">Paste CSV Data:</h3>
+                <textarea id="csvPaste" placeholder="Paste your CSV data here (including header row)..."></textarea>
+                <button onclick="processCSV()">Load Data</button>
+            </div>
+        </div>
+
+        <div id="statsSection" class="hidden stats"></div>
+        
+        <div id="exportSection" class="hidden export-section">
+            <div class="save-status" title="Auto-save to browser storage - Use 'Save Session' button for permanent backup!">
+                <div class="save-indicator" id="saveIndicator"></div>
+                <span class="save-text">Last saved: <span class="save-time" id="saveTime">Never</span></span>
+            </div>
+            <button class="session-btn" onclick="saveSession()" title="Download your review session as a file (RECOMMENDED)">💾 Save Session</button>
+            <button class="session-btn" onclick="document.getElementById('sessionUpload').click()" title="Restore a previously saved session">📂 Load Session</button>
+            <input type="file" id="sessionUpload" class="session-upload" accept=".json" onchange="loadSession(event)">
+            <button class="export-btn" onclick="exportFlaggedGenera()">📥 Export Flagged List</button>
+            <button class="clear-all-btn" onclick="clearAllFlags()">🗑️ Clear All Flags</button>
+            <button class="export-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="collapseAllReviewed()">▲ Collapse Reviewed</button>
+            <button class="export-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="expandAll()">▼ Expand All</button>
+            <div class="flag-summary" id="flagSummary">
+                <span>Flagged: <strong class="verify-count">0</strong> to verify, <strong class="remove-count">0</strong> to remove</span>
+            </div>
+        </div>
+        
+        <div id="navigationSection" class="hidden navigation">
+            <input type="text" class="nav-search" id="searchInput" placeholder="🔍 Search genera, families, or content...">
+            <select class="nav-filter" id="familyFilter">
+                <option value="">All Families</option>
+            </select>
+            <select class="nav-filter" id="issueFilter">
+                <option value="">All Entries</option>
+                <option value="">—— Review Status ——</option>
+                <option value="status-approved">✓ Approved (All Clear)</option>
+                <option value="status-needs-review">⚠ Needs Review</option>
+                <option value="status-needs-removal">✕ Needs Removal</option>
+                <option value="status-unreviewed">○ Not Yet Reviewed</option>
+                <option value="">—— Manual Flags ——</option>
+                <option value="flagged-verify">🟡 Flagged: Verify</option>
+                <option value="flagged-remove">🔴 Flagged: Remove</option>
+                <option value="flagged-any">⚠️ Any Manual Flag</option>
+                <option value="">—— Quality Issues ——</option>
+                <option value="missing-doi">Missing DOI</option>
+                <option value="missing-pdf">Missing PDF</option>
+                <option value="low-species">Low Species Count</option>
+                <option value="formulaic">Potential Formulaic Writing</option>
+            </select>
+        </div>
+
+        <div id="content" class="content hidden"></div>
+    </div>
+
+    <div class="back-to-top" id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </div>
+
+    <!-- Modal for highlighting text with notes -->
+    <div class="highlight-modal" id="highlightModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 Highlight Text for Review</h3>
+                <div class="modal-selected-text" id="modalSelectedText"></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label>Flag Type (optional):</label>
+                    <div class="modal-flag-buttons">
+                        <div class="modal-flag-btn verify" onclick="selectFlagType('verify')">
+                            ⚠️ Needs Verification
+                        </div>
+                        <div class="modal-flag-btn remove" onclick="selectFlagType('remove')">
+                            ✕ Should Be Removed
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-divider">
+                    <span class="modal-divider-text">OR</span>
+                </div>
+
+                <div class="dictionary-section">
+                    <button class="dictionary-lookup-btn" id="dictionaryLookupBtn" onclick="lookupDefinition()">
+                        📖 Look Up Definition
+                    </button>
+                    <div class="dictionary-results" id="dictionaryResults"></div>
+                </div>
+
+                <div class="modal-divider">
+                    <span class="modal-divider-text">AND/OR</span>
+                </div>
+
+                <div class="modal-field">
+                    <label>Notes (optional):</label>
+                    <textarea 
+                        id="highlightNotes" 
+                        class="modal-notes" 
+                        placeholder="Add notes about what needs to be fixed, verified, or removed..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" onclick="closeHighlightModal()">Close</button>
+                <button class="modal-btn modal-btn-save" onclick="saveHighlight()">Save Highlight</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup for viewing highlight details -->
+    <div class="highlight-popup" id="highlightPopup">
+        <div class="highlight-popup-type" id="popupType"></div>
+        <div class="highlight-popup-note" id="popupNote"></div>
+        <div class="highlight-popup-actions">
+            <div class="highlight-popup-btn" onclick="editCurrentHighlight()">Edit</div>
+            <div class="highlight-popup-btn" onclick="deleteCurrentHighlight()">Delete</div>
+        </div>
+    </div>
+
+    <script>
+        let generaData = [];
+        let allFamilies = new Set();
+        let manualFlags = {}; // Store manual flags: {genusName: 'verify' | 'remove' | null}
+        let textHighlights = {}; // Store text highlights: {genusName: [{text, type, fieldId}]}
+        let reviewStatus = {}; // Store review status: {genusName: 'approved' | 'needs-review' | 'needs-removal' | null}
+        let collapsedCards = new Set(); // Store which cards are collapsed
+        let currentSelection = null;
+
+        // Load flags from localStorage
+        function loadFlags() {
+            const stored = localStorage.getItem('scorpion_genus_flags');
+            if (stored) {
+                try {
+                    manualFlags = JSON.parse(stored);
+                } catch (e) {
+                    manualFlags = {};
+                }
+            }
+            
+            const highlightsStored = localStorage.getItem('scorpion_text_highlights');
+            if (highlightsStored) {
+                try {
+                    textHighlights = JSON.parse(highlightsStored);
+                } catch (e) {
+                    textHighlights = {};
+                }
+            }
+
+            const reviewStored = localStorage.getItem('scorpion_review_status');
+            if (reviewStored) {
+                try {
+                    reviewStatus = JSON.parse(reviewStored);
+                } catch (e) {
+                    reviewStatus = {};
+                }
+            }
+
+            const collapsedStored = localStorage.getItem('scorpion_collapsed_cards');
+            if (collapsedStored) {
+                try {
+                    collapsedCards = new Set(JSON.parse(collapsedStored));
+                } catch (e) {
+                    collapsedCards = new Set();
+                }
+            }
+        }
+
+        // Save flags to localStorage
+        function saveFlags() {
+            try {
+                const indicator = document.getElementById('saveIndicator');
+                if (indicator) indicator.className = 'save-indicator saving';
+
+                localStorage.setItem('scorpion_genus_flags', JSON.stringify(manualFlags));
+                localStorage.setItem('scorpion_text_highlights', JSON.stringify(textHighlights));
+                localStorage.setItem('scorpion_review_status', JSON.stringify(reviewStatus));
+                localStorage.setItem('scorpion_collapsed_cards', JSON.stringify(Array.from(collapsedCards)));
+                
+                // Update save time
+                const now = new Date();
+                localStorage.setItem('scorpion_last_save', now.toISOString());
+                updateSaveStatus(now);
+                
+                // Show saved indicator
+                setTimeout(() => {
+                    if (indicator) indicator.className = 'save-indicator';
+                }, 500);
+
+                updateFlagSummary();
+            } catch (e) {
+                console.error('Failed to save to localStorage:', e);
+                const indicator = document.getElementById('saveIndicator');
+                if (indicator) indicator.className = 'save-indicator error';
+                
+                alert('⚠️ Warning: Could not auto-save to browser storage.\n\nPlease use "💾 Save Session" button to download your work!');
+            }
+        }
+
+        function updateSaveStatus(date) {
+            const saveTimeEl = document.getElementById('saveTime');
+            if (!saveTimeEl) return;
+
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000); // seconds
+
+            if (diff < 60) {
+                saveTimeEl.textContent = 'Just now';
+            } else if (diff < 3600) {
+                const mins = Math.floor(diff / 60);
+                saveTimeEl.textContent = `${mins} minute${mins > 1 ? 's' : ''} ago`;
+            } else {
+                saveTimeEl.textContent = date.toLocaleTimeString();
+            }
+        }
+
+        // Manual save session to file
+        function saveSession() {
+            const sessionData = {
+                version: '2.1',
+                timestamp: new Date().toISOString(),
+                manualFlags: manualFlags,
+                textHighlights: textHighlights,
+                reviewStatus: reviewStatus,
+                collapsedCards: Array.from(collapsedCards)
+            };
+
+            const dataStr = JSON.stringify(sessionData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `scorpion_review_session_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Clear unsaved changes flag
+            hasUnsavedChanges = false;
+
+            alert('✓ Session saved to file!\n\nYour review progress has been downloaded.\nUse "📂 Load Session" to restore it later.');
+        }
+
+        // Periodic save reminder (every 15 minutes)
+        setInterval(() => {
+            const hasData = Object.keys(manualFlags).length > 0 || 
+                           Object.keys(textHighlights).length > 0 || 
+                           Object.keys(reviewStatus).length > 0;
+            
+            if (hasData) {
+                const lastSaveStr = localStorage.getItem('scorpion_last_save');
+                if (lastSaveStr) {
+                    const lastSave = new Date(lastSaveStr);
+                    const minutesSinceLastSave = Math.floor((new Date() - lastSave) / 60000);
+                    
+                    if (minutesSinceLastSave >= 15) {
+                        if (confirm('💾 Reminder: It\'s been ' + minutesSinceLastSave + ' minutes since your last save.\n\nWould you like to save your session now?')) {
+                            saveSession();
+                        }
+                    }
+                }
+            }
+        }, 900000); // Every 15 minutes
+
+        // Load session from file
+        function loadSession(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const sessionData = JSON.parse(e.target.result);
+                    
+                    // Validate session data
+                    if (!sessionData.version || !sessionData.timestamp) {
+                        throw new Error('Invalid session file format');
+                    }
+
+                    // Confirm before loading
+                    if (!confirm(`Load session from ${new Date(sessionData.timestamp).toLocaleString()}?\n\nThis will replace your current review progress.`)) {
+                        return;
+                    }
+
+                    // Restore data
+                    manualFlags = sessionData.manualFlags || {};
+                    textHighlights = sessionData.textHighlights || {};
+                    reviewStatus = sessionData.reviewStatus || {};
+                    collapsedCards = new Set(sessionData.collapsedCards || []);
+
+                    // Save to localStorage
+                    saveFlags();
+
+                    // Update all cards
+                    setTimeout(() => {
+                        Object.keys(manualFlags).forEach(genusName => {
+                            updateCardAppearance(genusName);
+                        });
+                        
+                        Object.keys(textHighlights).forEach(genusName => {
+                            restoreHighlights(genusName);
+                        });
+
+                        Object.keys(reviewStatus).forEach(genusName => {
+                            updateCardReviewStatus(genusName);
+                        });
+
+                        collapsedCards.forEach(genusName => {
+                            const card = document.getElementById('genus-' + genusName);
+                            if (card) card.classList.add('collapsed');
+                        });
+
+                        updateFlagSummary();
+                    }, 100);
+
+                    alert('✓ Session loaded successfully!\n\nYour review progress has been restored.');
+
+                } catch (error) {
+                    console.error('Failed to load session:', error);
+                    alert('❌ Error loading session file:\n\n' + error.message + '\n\nPlease ensure you selected a valid session file.');
+                }
+            };
+
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        // Initialize save status on load
+        function initializeSaveStatus() {
+            const lastSaveStr = localStorage.getItem('scorpion_last_save');
+            if (lastSaveStr) {
+                const lastSave = new Date(lastSaveStr);
+                updateSaveStatus(lastSave);
+            } else {
+                const saveTimeEl = document.getElementById('saveTime');
+                if (saveTimeEl) saveTimeEl.textContent = 'Never';
+            }
+
+            // Update save status every 30 seconds
+            setInterval(() => {
+                const lastSaveStr = localStorage.getItem('scorpion_last_save');
+                if (lastSaveStr) {
+                    updateSaveStatus(new Date(lastSaveStr));
+                }
+            }, 30000);
+
+            // Check localStorage availability
+            try {
+                const test = '__storage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+            } catch (e) {
+                alert('⚠️ WARNING: Browser storage is not available!\n\nAuto-save may not work properly.\nPlease use "💾 Save Session" regularly to download your work.\n\nCommon causes:\n- Private/Incognito mode\n- Browser security settings\n- Storage quota exceeded');
+                
+                const indicator = document.getElementById('saveIndicator');
+                if (indicator) indicator.className = 'save-indicator error';
+                
+                const saveTimeEl = document.getElementById('saveTime');
+                if (saveTimeEl) saveTimeEl.textContent = 'Storage unavailable!';
+            }
+        }
+
+        // Warn before leaving if there are unsaved changes
+        let hasUnsavedChanges = false;
+        
+        // Track changes
+        const originalSaveFlags = saveFlags;
+        saveFlags = function() {
+            hasUnsavedChanges = true;
+            originalSaveFlags();
+            
+            // Clear unsaved flag after successful save
+            setTimeout(() => {
+                hasUnsavedChanges = false;
+            }, 1000);
+        };
+
+        // Warn on page unload
+        window.addEventListener('beforeunload', (e) => {
+            if (hasUnsavedChanges || Object.keys(manualFlags).length > 0 || Object.keys(textHighlights).length > 0 || Object.keys(reviewStatus).length > 0) {
+                e.preventDefault();
+                e.returnValue = ''; // Modern browsers require this
+                return 'You have review data that may not be saved. Use "💾 Save Session" to download your work before leaving!';
+            }
+        });
+
+        // Toggle flag for a genus
+        function toggleFlag(genusName, flagType) {
+            if (flagType === null || manualFlags[genusName] === flagType) {
+                // If clearing or already flagged with this type, remove it
+                delete manualFlags[genusName];
+            } else {
+                // Set new flag
+                manualFlags[genusName] = flagType;
+            }
+            saveFlags();
+            updateCardAppearance(genusName);
+        }
+
+        // Update card appearance based on flag
+        function updateCardAppearance(genusName) {
+            const card = document.getElementById('genus-' + genusName);
+            if (!card) return;
+
+            // Remove existing flag classes
+            card.classList.remove('flagged-verify', 'flagged-remove');
+            
+            // Remove existing status badge
+            const existingBadge = card.querySelector('.flag-status-badge');
+            if (existingBadge) existingBadge.remove();
+
+            // Update buttons
+            const verifyBtn = card.querySelector('.flag-btn-verify');
+            const removeBtn = card.querySelector('.flag-btn-remove');
+            
+            verifyBtn.classList.remove('active');
+            removeBtn.classList.remove('active');
+
+            // Apply new flag state
+            const flag = manualFlags[genusName];
+            if (flag === 'verify') {
+                card.classList.add('flagged-verify');
+                verifyBtn.classList.add('active');
+                
+                const badge = document.createElement('div');
+                badge.className = 'flag-status-badge flag-status-verify';
+                badge.textContent = '⚠️ VERIFY';
+                card.appendChild(badge);
+            } else if (flag === 'remove') {
+                card.classList.add('flagged-remove');
+                removeBtn.classList.add('active');
+                
+                const badge = document.createElement('div');
+                badge.className = 'flag-status-badge flag-status-remove';
+                badge.textContent = '✕ REMOVE';
+                card.appendChild(badge);
+            }
+
+            updateFlagSummary();
+        }
+
+        // Update flag summary counts
+        function updateFlagSummary() {
+            const verifyCount = Object.values(manualFlags).filter(f => f === 'verify').length;
+            const removeCount = Object.values(manualFlags).filter(f => f === 'remove').length;
+            
+            // Count text highlights
+            let textVerifyCount = 0;
+            let textRemoveCount = 0;
+            Object.values(textHighlights).forEach(highlights => {
+                highlights.forEach(h => {
+                    if (h.type === 'verify') textVerifyCount++;
+                    if (h.type === 'remove') textRemoveCount++;
+                });
+            });
+
+            // Count review statuses
+            const approvedCount = Object.values(reviewStatus).filter(s => s === 'approved').length;
+            const needsReviewCount = Object.values(reviewStatus).filter(s => s === 'needs-review').length;
+            const needsRemovalCount = Object.values(reviewStatus).filter(s => s === 'needs-removal').length;
+            
+            const summary = document.getElementById('flagSummary');
+            if (summary) {
+                summary.innerHTML = `
+                    <span>Card Flags: <strong class="verify-count">${verifyCount}</strong> verify, <strong class="remove-count">${removeCount}</strong> remove</span>
+                    <span style="color: #555;">|</span>
+                    <span>Text Highlights: <strong class="verify-count">${textVerifyCount}</strong> verify, <strong class="remove-count">${textRemoveCount}</strong> remove</span>
+                    <span style="color: #555;">|</span>
+                    <span>Review: <strong style="color: #81c784;">${approvedCount}</strong> done, <strong style="color: #ffd54f;">${needsReviewCount}</strong> pending, <strong style="color: #ef9a9a;">${needsRemovalCount}</strong> remove</span>
+                `;
+            }
+        }
+
+        // Set review status for a genus
+        function setReviewStatus(genusName, status) {
+            if (reviewStatus[genusName] === status) {
+                // If clicking the same status, clear it
+                delete reviewStatus[genusName];
+            } else {
+                reviewStatus[genusName] = status;
+            }
+            saveFlags();
+            updateCardReviewStatus(genusName);
+        }
+
+        // Update card appearance based on review status
+        function updateCardReviewStatus(genusName) {
+            const card = document.getElementById('genus-' + genusName);
+            if (!card) return;
+
+            // Remove all status classes
+            card.classList.remove('status-approved', 'status-needs-review', 'status-needs-removal');
+
+            // Remove existing status badge
+            const existingBadge = card.querySelector('.status-badge-header');
+            if (existingBadge) existingBadge.remove();
+
+            // Update buttons
+            const buttons = card.querySelectorAll('.review-status-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Apply new status
+            const status = reviewStatus[genusName];
+            if (status) {
+                card.classList.add(`status-${status}`);
+                
+                const activeBtn = card.querySelector(`.review-status-btn.${status}`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                // Add status badge to header
+                const genusName = card.querySelector('.genus-name');
+                const badge = document.createElement('span');
+                badge.className = `status-badge-header ${status}`;
+                
+                if (status === 'approved') {
+                    badge.textContent = '✓ Approved';
+                } else if (status === 'needs-review') {
+                    badge.textContent = '⚠ Review';
+                } else if (status === 'needs-removal') {
+                    badge.textContent = '✕ Remove';
+                }
+                
+                genusName.appendChild(badge);
+            }
+        }
+
+        // Toggle card collapse
+        function toggleCardCollapse(genusName) {
+            const card = document.getElementById('genus-' + genusName);
+            if (!card) return;
+
+            if (collapsedCards.has(genusName)) {
+                collapsedCards.delete(genusName);
+                card.classList.remove('collapsed');
+            } else {
+                collapsedCards.add(genusName);
+                card.classList.add('collapsed');
+            }
+
+            saveFlags();
+        }
+
+        // Collapse all cards that have been reviewed (any status)
+        function collapseAllReviewed() {
+            let count = 0;
+            Object.keys(reviewStatus).forEach(genusName => {
+                const card = document.getElementById('genus-' + genusName);
+                if (card && !collapsedCards.has(genusName)) {
+                    collapsedCards.add(genusName);
+                    card.classList.add('collapsed');
+                    count++;
+                }
+            });
+            saveFlags();
+            if (count > 0) {
+                alert(`Collapsed ${count} reviewed card(s).`);
+            } else {
+                alert('No reviewed cards to collapse.');
+            }
+        }
+
+        // Expand all cards
+        function expandAll() {
+            let count = collapsedCards.size;
+            document.querySelectorAll('.genus-card.collapsed').forEach(card => {
+                card.classList.remove('collapsed');
+            });
+            collapsedCards.clear();
+            saveFlags();
+            if (count > 0) {
+                alert(`Expanded ${count} card(s).`);
+            } else {
+                alert('All cards are already expanded.');
+            }
+        }
+
+        // Expand card (when clicking on collapsed card)
+        function expandCard(e, genusName) {
+            // Only expand if clicking on the card itself, not on buttons
+            if (e.target.closest('.flag-btn') || e.target.closest('.review-status-btn')) {
+                return;
+            }
+
+            const card = document.getElementById('genus-' + genusName);
+            if (card && card.classList.contains('collapsed')) {
+                collapsedCards.delete(genusName);
+                card.classList.remove('collapsed');
+                saveFlags();
+            }
+        }
+
+        // Export flagged genera as text
+        function exportFlaggedGenera() {
+            const toVerify = [];
+            const toRemove = [];
+
+            Object.entries(manualFlags).forEach(([genusName, flag]) => {
+                if (flag === 'verify') toVerify.push(genusName);
+                if (flag === 'remove') toRemove.push(genusName);
+            });
+
+            // Collect text highlights with notes
+            const textHighlightsVerify = [];
+            const textHighlightsRemove = [];
+            
+            Object.entries(textHighlights).forEach(([genusName, highlights]) => {
+                highlights.forEach(h => {
+                    const textPreview = h.text.substring(0, 100) + (h.text.length > 100 ? '...' : '');
+                    const noteText = h.notes ? `\n  Note: ${h.notes}` : '';
+                    const entry = `${genusName}: "${textPreview}"${noteText}`;
+                    
+                    if (h.type === 'verify') textHighlightsVerify.push(entry);
+                    if (h.type === 'remove') textHighlightsRemove.push(entry);
+                });
+            });
+
+            let output = '# SCORPION GENUS DATABASE - FLAGGED ENTRIES\n';
+            output += `# Generated: ${new Date().toLocaleString()}\n`;
+            output += `# Total Items: ${toVerify.length + toRemove.length + textHighlightsVerify.length + textHighlightsRemove.length}\n\n`;
+
+            if (toVerify.length > 0) {
+                output += `## GENERA TO VERIFY (${toVerify.length})\n`;
+                output += `# These entire genus entries need verification\n\n`;
+                toVerify.sort().forEach(name => output += `- ${name}\n`);
+                output += '\n';
+            }
+
+            if (textHighlightsVerify.length > 0) {
+                output += `## TEXT SECTIONS TO VERIFY (${textHighlightsVerify.length})\n`;
+                output += `# Specific text passages that need verification\n\n`;
+                textHighlightsVerify.forEach(entry => output += `- ${entry}\n\n`);
+                output += '\n';
+            }
+
+            if (toRemove.length > 0) {
+                output += `## GENERA TO REMOVE (${toRemove.length})\n`;
+                output += `# These entire genus entries should be removed\n\n`;
+                toRemove.sort().forEach(name => output += `- ${name}\n`);
+                output += '\n';
+            }
+
+            if (textHighlightsRemove.length > 0) {
+                output += `## TEXT SECTIONS TO REMOVE (${textHighlightsRemove.length})\n`;
+                output += `# Specific text passages that should be removed or corrected\n\n`;
+                textHighlightsRemove.forEach(entry => output += `- ${entry}\n\n`);
+                output += '\n';
+            }
+
+            if (toVerify.length === 0 && toRemove.length === 0 && textHighlightsVerify.length === 0 && textHighlightsRemove.length === 0) {
+                alert('No genera or text sections have been flagged yet.');
+                return;
+            }
+
+            // Download as text file
+            const blob = new Blob([output], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `flagged_genera_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Clear all flags
+        function clearAllFlags() {
+            if (!confirm('Are you sure you want to clear ALL flags, highlights, and review statuses? This cannot be undone.')) {
+                return;
+            }
+
+            manualFlags = {};
+            textHighlights = {};
+            reviewStatus = {};
+            collapsedCards = new Set();
+            saveFlags();
+
+            // Update all cards
+            document.querySelectorAll('.genus-card').forEach(card => {
+                const genusName = card.dataset.genus;
+                updateCardAppearance(genusName);
+                restoreHighlights(genusName);
+                updateCardReviewStatus(genusName);
+                card.classList.remove('collapsed');
+            });
+
+            alert('All flags, highlights, and review statuses have been cleared.');
+        }
+
+        // Text selection handling
+        let selectedFlagType = null;
+        let currentHighlightData = null;
+
+        document.addEventListener('mouseup', handleTextSelection);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeHighlightModal();
+                closeHighlightPopup();
+            }
+        });
+
+        function handleTextSelection(e) {
+            // Don't interfere with modal interactions
+            if (e.target.closest('.highlight-modal') || e.target.closest('.highlight-popup')) {
+                return;
+            }
+
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+
+            if (selectedText.length > 5) {
+                // Check if selection is within a genus card
+                const range = selection.getRangeAt(0);
+                const card = range.commonAncestorContainer.parentElement?.closest('.genus-card');
+                
+                if (card) {
+                    currentSelection = {
+                        text: selectedText,
+                        range: range.cloneRange(),
+                        genusName: card.dataset.genus
+                    };
+
+                    // Open modal
+                    openHighlightModal(selectedText);
+                    return;
+                }
+            }
+        }
+
+        function openHighlightModal(text) {
+            const modal = document.getElementById('highlightModal');
+            const textDisplay = document.getElementById('modalSelectedText');
+            const notesField = document.getElementById('highlightNotes');
+            
+            textDisplay.textContent = `"${text.substring(0, 200)}${text.length > 200 ? '...' : ''}"`;
+            notesField.value = '';
+            selectedFlagType = null;
+            
+            // Reset flag buttons
+            document.querySelectorAll('.modal-flag-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Reset dictionary section
+            const resultsDiv = document.getElementById('dictionaryResults');
+            resultsDiv.classList.remove('visible');
+            resultsDiv.innerHTML = '';
+            document.getElementById('dictionaryLookupBtn').disabled = false;
+            
+            modal.classList.add('visible');
+        }
+
+        function closeHighlightModal() {
+            const modal = document.getElementById('highlightModal');
+            modal.classList.remove('visible');
+            currentSelection = null;
+            selectedFlagType = null;
+            
+            // Clear dictionary results
+            const resultsDiv = document.getElementById('dictionaryResults');
+            resultsDiv.classList.remove('visible');
+            resultsDiv.innerHTML = '';
+            
+            // Clear selection
+            window.getSelection().removeAllRanges();
+        }
+
+        function selectFlagType(type) {
+            selectedFlagType = type;
+            
+            // Update button states
+            document.querySelectorAll('.modal-flag-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            const selectedBtn = document.querySelector(`.modal-flag-btn.${type}`);
+            if (selectedBtn) {
+                selectedBtn.classList.add('selected');
+            }
+        }
+
+        function saveHighlight() {
+            if (!selectedFlagType) {
+                // Allow saving without flag if they just want to keep the definition lookup
+                // But close the modal if they haven't selected anything
+                closeHighlightModal();
+                return;
+            }
+
+            if (!currentSelection) {
+                closeHighlightModal();
+                return;
+            }
+
+            const notes = document.getElementById('highlightNotes').value.trim();
+            const { text, range, genusName } = currentSelection;
+
+            try {
+                // Create highlight span
+                const highlightSpan = document.createElement('span');
+                highlightSpan.className = `highlight-${selectedFlagType}`;
+                highlightSpan.setAttribute('data-highlight-id', Date.now());
+                highlightSpan.setAttribute('data-highlight-type', selectedFlagType);
+                highlightSpan.setAttribute('data-highlight-text', text);
+                if (notes) {
+                    highlightSpan.setAttribute('data-highlight-notes', notes);
+                    // Add indicator for notes
+                    const indicator = document.createElement('span');
+                    indicator.className = 'highlight-note-indicator';
+                    indicator.title = 'Has notes';
+                    highlightSpan.appendChild(indicator);
+                }
+
+                // Add click handler
+                highlightSpan.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showHighlightPopup(this);
+                });
+
+                // Wrap the selected text
+                range.surroundContents(highlightSpan);
+                
+                // Store highlight
+                if (!textHighlights[genusName]) {
+                    textHighlights[genusName] = [];
+                }
+                
+                textHighlights[genusName].push({
+                    id: highlightSpan.getAttribute('data-highlight-id'),
+                    text: text,
+                    type: selectedFlagType,
+                    notes: notes,
+                    timestamp: Date.now()
+                });
+
+                saveFlags();
+                closeHighlightModal();
+                
+            } catch (e) {
+                console.error('Highlight error:', e);
+                alert('Cannot highlight across multiple elements. Please select text within a single paragraph or field.');
+                closeHighlightModal();
+            }
+        }
+
+        // Dictionary lookup function
+        async function lookupDefinition() {
+            if (!currentSelection) return;
+
+            const word = currentSelection.text.trim().toLowerCase();
+            const resultsDiv = document.getElementById('dictionaryResults');
+            const lookupBtn = document.getElementById('dictionaryLookupBtn');
+
+            // Show loading state
+            lookupBtn.disabled = true;
+            resultsDiv.classList.add('visible');
+            resultsDiv.innerHTML = '<div class="dictionary-loading">Looking up definition</div>';
+
+            try {
+                // Use Free Dictionary API
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+                
+                if (!response.ok) {
+                    throw new Error('Word not found');
+                }
+
+                const data = await response.json();
+                displayDefinition(data, resultsDiv);
+
+            } catch (error) {
+                // Try to search for it as a potential taxonomic/scientific term
+                resultsDiv.innerHTML = `
+                    <div class="dictionary-error">
+                        📚 Definition not found in standard dictionary.<br><br>
+                        This may be a specialized taxonomic or morphological term.<br><br>
+                        <strong>Suggestions:</strong><br>
+                        • Check taxonomic glossaries<br>
+                        • Search scientific literature<br>
+                        • Consult specialized dictionaries
+                    </div>
+                `;
+            } finally {
+                lookupBtn.disabled = false;
+            }
+        }
+
+        function displayDefinition(data, container) {
+            if (!data || data.length === 0) {
+                container.innerHTML = '<div class="dictionary-error">No definition found</div>';
+                return;
+            }
+
+            const entry = data[0]; // Use first entry
+            let html = '';
+
+            // Word and phonetic
+            html += `<div class="dictionary-word">${entry.word}</div>`;
+            if (entry.phonetic || (entry.phonetics && entry.phonetics[0])) {
+                const phonetic = entry.phonetic || entry.phonetics[0].text;
+                if (phonetic) {
+                    html += `<div class="dictionary-phonetic">${phonetic}</div>`;
+                }
+            }
+
+            // Meanings
+            if (entry.meanings && entry.meanings.length > 0) {
+                entry.meanings.forEach(meaning => {
+                    html += '<div class="dictionary-meaning">';
+                    
+                    // Part of speech
+                    if (meaning.partOfSpeech) {
+                        html += `<div class="dictionary-pos">${meaning.partOfSpeech}</div>`;
+                    }
+
+                    // Definitions (show first 3)
+                    if (meaning.definitions && meaning.definitions.length > 0) {
+                        const defsToShow = meaning.definitions.slice(0, 3);
+                        defsToShow.forEach((def, index) => {
+                            html += `<div class="dictionary-definition">${index + 1}. ${def.definition}</div>`;
+                            
+                            // Example if available
+                            if (def.example) {
+                                html += `<div class="dictionary-example">${def.example}</div>`;
+                            }
+                        });
+                    }
+
+                    html += '</div>';
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        function showHighlightPopup(highlightSpan) {
+            const popup = document.getElementById('highlightPopup');
+            const type = highlightSpan.getAttribute('data-highlight-type');
+            const notes = highlightSpan.getAttribute('data-highlight-notes') || '';
+            const text = highlightSpan.getAttribute('data-highlight-text');
+            const id = highlightSpan.getAttribute('data-highlight-id');
+            
+            // Store current highlight info for editing/deleting
+            currentHighlightData = {
+                element: highlightSpan,
+                id: id,
+                genusName: highlightSpan.closest('.genus-card').dataset.genus,
+                text: text,
+                type: type,
+                notes: notes
+            };
+            
+            // Update popup content
+            const popupType = document.getElementById('popupType');
+            const popupNote = document.getElementById('popupNote');
+            
+            popupType.textContent = type === 'verify' ? '⚠️ NEEDS VERIFICATION' : '✕ SHOULD BE REMOVED';
+            popupType.className = `highlight-popup-type ${type}`;
+            
+            if (notes) {
+                popupNote.textContent = notes;
+                popupNote.style.display = 'block';
+            } else {
+                popupNote.textContent = 'No notes';
+                popupNote.style.display = 'block';
+                popupNote.style.fontStyle = 'italic';
+                popupNote.style.opacity = '0.6';
+            }
+            
+            // Position popup near the highlight
+            const rect = highlightSpan.getBoundingClientRect();
+            popup.style.left = rect.left + (rect.width / 2) - 150 + 'px';
+            popup.style.top = rect.bottom + 10 + window.scrollY + 'px';
+            
+            popup.classList.add('visible');
+        }
+
+        function closeHighlightPopup() {
+            const popup = document.getElementById('highlightPopup');
+            popup.classList.remove('visible');
+            currentHighlightData = null;
+        }
+
+        function editCurrentHighlight() {
+            if (!currentHighlightData) return;
+            
+            closeHighlightPopup();
+            
+            // Delete old highlight
+            deleteHighlightById(currentHighlightData.genusName, currentHighlightData.id);
+            
+            // Create selection at the text location
+            const text = currentHighlightData.text;
+            currentSelection = {
+                text: text,
+                range: null, // We'll need to recreate this
+                genusName: currentHighlightData.genusName
+            };
+            
+            // Pre-fill modal with existing data
+            const modal = document.getElementById('highlightModal');
+            const textDisplay = document.getElementById('modalSelectedText');
+            const notesField = document.getElementById('highlightNotes');
+            
+            textDisplay.textContent = `"${text.substring(0, 200)}${text.length > 200 ? '...' : ''}"`;
+            notesField.value = currentHighlightData.notes;
+            
+            // Pre-select the flag type
+            selectFlagType(currentHighlightData.type);
+            
+            modal.classList.add('visible');
+        }
+
+        function deleteCurrentHighlight() {
+            if (!currentHighlightData) return;
+            
+            if (!confirm('Delete this highlight?')) return;
+            
+            deleteHighlightById(currentHighlightData.genusName, currentHighlightData.id);
+            closeHighlightPopup();
+        }
+
+        function deleteHighlightById(genusName, id) {
+            // Remove from storage
+            if (textHighlights[genusName]) {
+                textHighlights[genusName] = textHighlights[genusName].filter(h => h.id !== id);
+                
+                if (textHighlights[genusName].length === 0) {
+                    delete textHighlights[genusName];
+                }
+            }
+
+            saveFlags();
+            
+            // Remove from DOM
+            const card = document.getElementById('genus-' + genusName);
+            const highlight = card.querySelector(`[data-highlight-id="${id}"]`);
+            if (highlight) {
+                const parent = highlight.parentNode;
+                while (highlight.firstChild) {
+                    parent.insertBefore(highlight.firstChild, highlight);
+                }
+                parent.removeChild(highlight);
+                parent.normalize();
+            }
+        }
+
+        function restoreHighlights(genusName) {
+            const card = document.getElementById('genus-' + genusName);
+            if (!card) return;
+
+            // First, remove all existing highlights
+            card.querySelectorAll('[data-highlight-type]').forEach(span => {
+                const parent = span.parentNode;
+                while (span.firstChild) {
+                    parent.insertBefore(span.firstChild, span);
+                }
+                parent.removeChild(span);
+            });
+
+            // Get highlights for this genus
+            const highlights = textHighlights[genusName];
+            if (!highlights || highlights.length === 0) return;
+
+            // Apply each highlight
+            highlights.forEach(highlight => {
+                const { id, text, type, notes } = highlight;
+                
+                // Find text nodes containing this text
+                const walker = document.createTreeWalker(
+                    card,
+                    NodeFilter.SHOW_TEXT,
+                    null,
+                    false
+                );
+
+                let node;
+                while (node = walker.nextNode()) {
+                    const nodeText = node.textContent;
+                    const index = nodeText.indexOf(text);
+                    
+                    if (index !== -1 && node.parentElement && !node.parentElement.hasAttribute('data-highlight-type')) {
+                        try {
+                            const range = document.createRange();
+                            range.setStart(node, index);
+                            range.setEnd(node, index + text.length);
+
+                            const highlightSpan = document.createElement('span');
+                            highlightSpan.className = `highlight-${type}`;
+                            highlightSpan.setAttribute('data-highlight-id', id);
+                            highlightSpan.setAttribute('data-highlight-type', type);
+                            highlightSpan.setAttribute('data-highlight-text', text);
+                            
+                            if (notes) {
+                                highlightSpan.setAttribute('data-highlight-notes', notes);
+                                const indicator = document.createElement('span');
+                                indicator.className = 'highlight-note-indicator';
+                                indicator.title = 'Has notes';
+                                highlightSpan.appendChild(indicator);
+                            }
+
+                            highlightSpan.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                showHighlightPopup(this);
+                            });
+
+                            range.surroundContents(highlightSpan);
+                            break;
+                        } catch (e) {
+                            // Skip if can't highlight
+                            console.warn('Could not restore highlight:', e);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Close popup when clicking outside
+        document.addEventListener('click', (e) => {
+            const popup = document.getElementById('highlightPopup');
+            if (!e.target.closest('.highlight-popup') && !e.target.closest('[data-highlight-type]')) {
+                closeHighlightPopup();
+            }
+            
+            // Close modal when clicking outside
+            const modal = document.getElementById('highlightModal');
+            if (e.target === modal) {
+                closeHighlightModal();
+            }
+        });
+
+        // Load flags on page load
+        loadFlags();
+
+        // File upload handlers
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const csvText = e.target.result;
+                parseAndDisplay(csvText);
+            };
+            reader.readAsText(file);
+        }
+
+        function processCSV() {
+            const csvText = document.getElementById('csvPaste').value.trim();
+            if (!csvText) {
+                alert('Please paste your CSV data first.');
+                return;
+            }
+            parseAndDisplay(csvText);
+        }
+
+        function parseAndDisplay(csvText) {
+            try {
+                generaData = parseCSV(csvText);
+                
+                if (generaData.length === 0) {
+                    throw new Error('No data found in CSV');
+                }
+
+                // Hide upload section
+                document.getElementById('uploadSection').classList.add('hidden');
+                
+                // Show stats, export, navigation, and content
+                displayStats();
+                setupNavigation();
+                displayGenera();
+                
+                document.getElementById('statsSection').classList.remove('hidden');
+                document.getElementById('exportSection').classList.remove('hidden');
+                document.getElementById('navigationSection').classList.remove('hidden');
+                document.getElementById('content').classList.remove('hidden');
+
+                // Initialize save status
+                initializeSaveStatus();
+
+                // Apply saved flags, highlights, review statuses, and collapsed states
+                setTimeout(() => {
+                    Object.keys(manualFlags).forEach(genusName => {
+                        updateCardAppearance(genusName);
+                    });
+                    
+                    Object.keys(textHighlights).forEach(genusName => {
+                        restoreHighlights(genusName);
+                    });
+
+                    Object.keys(reviewStatus).forEach(genusName => {
+                        updateCardReviewStatus(genusName);
+                    });
+
+                    collapsedCards.forEach(genusName => {
+                        const card = document.getElementById('genus-' + genusName);
+                        if (card) card.classList.add('collapsed');
+                    });
+                }, 100);
+
+                updateFlagSummary();
+
+            } catch (error) {
+                document.getElementById('content').innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error Loading CSV</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px;">Please ensure your CSV has the correct format with all 13 fields.</p>
+                    </div>
+                `;
+                document.getElementById('content').classList.remove('hidden');
+            }
+        }
+
+        function parseCSV(text) {
+            const lines = text.split('\n').filter(line => line.trim());
+            if (lines.length < 2) throw new Error('CSV must have header and at least one data row');
+
+            const headers = parseCSVLine(lines[0]);
+            const expectedHeaders = ['family', 'name', 'authority', 'type_species_id', 'distribution', 
+                                     'diagnostic_features', 'original_publication', 'doi', 'pdf_link', 
+                                     'other_references', 'other_notes', 'synonyms', 'species_count'];
+
+            const data = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                if (values.length === 0) continue;
+                
+                const genus = {};
+                headers.forEach((header, index) => {
+                    genus[header.toLowerCase().trim()] = values[index] || '';
+                });
+                
+                // Quality checks
+                genus.qualityFlags = checkQuality(genus);
+                allFamilies.add(genus.family);
+                
+                data.push(genus);
+            }
+
+            return data;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                const nextChar = line[i + 1];
+                
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if ((char === ',' || char === '\t') && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+            
+            return result;
+        }
+
+        function checkQuality(genus) {
+            const flags = [];
+            
+            if (!genus.doi || genus.doi.toLowerCase().includes('not available')) {
+                flags.push({type: 'warning', text: 'Missing DOI'});
+            }
+            
+            if (!genus.pdf_link || genus.pdf_link.toLowerCase().includes('not available')) {
+                flags.push({type: 'warning', text: 'Missing PDF'});
+            }
+            
+            const speciesCount = parseInt(genus.species_count);
+            if (isNaN(speciesCount) || speciesCount === 0) {
+                flags.push({type: 'error', text: 'Invalid species count'});
+            } else if (speciesCount === 1) {
+                flags.push({type: 'info', text: 'Monotypic genus'});
+            } else if (speciesCount > 50) {
+                flags.push({type: 'success', text: 'Large genus (' + speciesCount + ' spp.)'});
+            }
+            
+            // Check for formulaic writing patterns
+            const notes = genus.other_notes || '';
+            const formulaicPatterns = [
+                /^The genus name/i,
+                /^Etymology: (The )?genus name/i,
+                /^Currently comprises \d+ species/i,
+                /^The genus was established/i
+            ];
+            
+            if (formulaicPatterns.some(pattern => pattern.test(notes.trim()))) {
+                flags.push({type: 'warning', text: 'Potentially formulaic writing'});
+            }
+            
+            if (!genus.diagnostic_features || genus.diagnostic_features.length < 200) {
+                flags.push({type: 'error', text: 'Insufficient diagnostic features'});
+            }
+            
+            return flags;
+        }
+
+        function displayStats() {
+            const totalGenera = generaData.length;
+            const totalSpecies = generaData.reduce((sum, g) => sum + (parseInt(g.species_count) || 0), 0);
+            const familyCount = allFamilies.size;
+            const missingDOI = generaData.filter(g => !g.doi || g.doi.toLowerCase().includes('not available')).length;
+            const monotypic = generaData.filter(g => parseInt(g.species_count) === 1).length;
+
+            document.getElementById('statsSection').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalGenera}</div>
+                    <div class="stat-label">Total Genera</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalSpecies}</div>
+                    <div class="stat-label">Total Species</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${familyCount}</div>
+                    <div class="stat-label">Families</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${monotypic}</div>
+                    <div class="stat-label">Monotypic</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${missingDOI}</div>
+                    <div class="stat-label">Missing DOI</div>
+                </div>
+            `;
+        }
+
+        function setupNavigation() {
+            // Populate family filter
+            const familyFilter = document.getElementById('familyFilter');
+            const sortedFamilies = Array.from(allFamilies).sort();
+            sortedFamilies.forEach(family => {
+                const option = document.createElement('option');
+                option.value = family;
+                option.textContent = family;
+                familyFilter.appendChild(option);
+            });
+
+            // Add event listeners
+            document.getElementById('searchInput').addEventListener('input', filterGenera);
+            document.getElementById('familyFilter').addEventListener('change', filterGenera);
+            document.getElementById('issueFilter').addEventListener('change', filterGenera);
+        }
+
+        function filterGenera() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const familyFilter = document.getElementById('familyFilter').value;
+            const issueFilter = document.getElementById('issueFilter').value;
+
+            document.querySelectorAll('.genus-card').forEach(card => {
+                const genusName = card.dataset.genus.toLowerCase();
+                const genusNameActual = card.dataset.genus;
+                const family = card.dataset.family;
+                const content = card.textContent.toLowerCase();
+                
+                let show = true;
+
+                // Search filter
+                if (searchTerm && !content.includes(searchTerm)) {
+                    show = false;
+                }
+
+                // Family filter
+                if (familyFilter && family !== familyFilter) {
+                    show = false;
+                }
+
+                // Issue filter
+                if (issueFilter) {
+                    // Check review status filters
+                    if (issueFilter === 'status-approved') {
+                        show = reviewStatus[genusNameActual] === 'approved';
+                    } else if (issueFilter === 'status-needs-review') {
+                        show = reviewStatus[genusNameActual] === 'needs-review';
+                    } else if (issueFilter === 'status-needs-removal') {
+                        show = reviewStatus[genusNameActual] === 'needs-removal';
+                    } else if (issueFilter === 'status-unreviewed') {
+                        show = !reviewStatus[genusNameActual];
+                    }
+                    // Check manual flags
+                    else if (issueFilter === 'flagged-verify') {
+                        show = manualFlags[genusNameActual] === 'verify';
+                    } else if (issueFilter === 'flagged-remove') {
+                        show = manualFlags[genusNameActual] === 'remove';
+                    } else if (issueFilter === 'flagged-any') {
+                        show = manualFlags[genusNameActual] !== undefined;
+                    }
+                    // Original quality flag filters
+                    else {
+                        const flags = card.querySelector('.quality-flags');
+                        if (!flags) {
+                            show = false;
+                        } else {
+                            const flagText = flags.textContent.toLowerCase();
+                            switch(issueFilter) {
+                                case 'missing-doi':
+                                    show = flagText.includes('missing doi');
+                                    break;
+                                case 'missing-pdf':
+                                    show = flagText.includes('missing pdf');
+                                    break;
+                                case 'low-species':
+                                    show = flagText.includes('invalid species');
+                                    break;
+                                case 'formulaic':
+                                    show = flagText.includes('formulaic');
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                card.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        function displayGenera() {
+            const content = document.getElementById('content');
+            
+            // Create index
+            let html = '<div class="genus-header"><h2>📋 Genus Index</h2></div><div class="index">';
+            generaData.sort((a, b) => a.name.localeCompare(b.name)).forEach(genus => {
+                html += `
+                    <div class="index-item">
+                        <a href="#genus-${genus.name}" class="index-link">
+                            <span>${genus.name}</span>
+                            <span class="index-family">${genus.family}</span>
+                        </a>
+                    </div>
+                `;
+            });
+            html += '</div><hr style="margin: 40px 0; border: none; border-top: 2px solid #e9ecef;">';
+
+            // Create genus cards
+            generaData.forEach(genus => {
+                html += createGenusCard(genus);
+            });
+
+            content.innerHTML = html;
+        }
+
+        function createGenusCard(genus) {
+            const qualityFlagsHTML = genus.qualityFlags.map(flag => 
+                `<span class="flag flag-${flag.type}">${flag.text}</span>`
+            ).join('');
+
+            return `
+                <div class="genus-card" id="genus-${genus.name}" data-genus="${genus.name}" data-family="${genus.family}" onclick="expandCard(event, '${genus.name}')">
+                    <div class="genus-header">
+                        <div class="genus-name">${genus.name}</div>
+                        <div class="genus-authority">${genus.authority}</div>
+                        <div class="genus-meta">
+                            <span class="meta-badge family-badge">${genus.family}</span>
+                            <span class="meta-badge species-badge">${genus.species_count} species</span>
+                        </div>
+                        ${qualityFlagsHTML ? `<div class="quality-flags">${qualityFlagsHTML}</div>` : ''}
+                        <div class="flag-controls">
+                            <button class="flag-btn flag-btn-verify" onclick="event.stopPropagation(); toggleFlag('${genus.name}', 'verify')" title="Mark for verification">
+                                ⚠️ Verify
+                            </button>
+                            <button class="flag-btn flag-btn-remove" onclick="event.stopPropagation(); toggleFlag('${genus.name}', 'remove')" title="Mark for removal">
+                                ✕ Remove
+                            </button>
+                            <button class="flag-btn flag-btn-clear" onclick="event.stopPropagation(); toggleFlag('${genus.name}', null)" title="Clear flag">
+                                Clear
+                            </button>
+                            <button class="collapse-btn" onclick="event.stopPropagation(); toggleCardCollapse('${genus.name}')" title="Collapse card">
+                                ▲ Collapse
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-content">
+                        ${createField('🔬 Type Species', genus.type_species_id)}
+                        ${createField('🌍 Distribution', genus.distribution, 'long-text')}
+                        ${createField('🔍 Diagnostic Features', genus.diagnostic_features, 'long-text')}
+                        ${createField('📄 Original Publication', genus.original_publication, 'citations')}
+                        ${createField('🔗 DOI', genus.doi ? createLink(genus.doi) : 'Not available')}
+                        ${createField('📎 PDF Link', genus.pdf_link !== 'Not available' ? createLink(genus.pdf_link, 'Download PDF') : 'Not available')}
+                        ${createField('📚 Other References', genus.other_references, 'citations')}
+                        ${createField('📝 Other Notes', genus.other_notes, 'long-text')}
+                        ${createField('🔄 Synonyms', genus.synonyms)}
+
+                        <div class="review-status-section">
+                            <label class="review-status-label">📋 Review Status:</label>
+                            <div class="review-status-buttons">
+                                <div class="review-status-btn approved" onclick="event.stopPropagation(); setReviewStatus('${genus.name}', 'approved')">
+                                    ✓ All Clear
+                                </div>
+                                <div class="review-status-btn needs-review" onclick="event.stopPropagation(); setReviewStatus('${genus.name}', 'needs-review')">
+                                    ⚠ Needs Review
+                                </div>
+                                <div class="review-status-btn needs-removal" onclick="event.stopPropagation(); setReviewStatus('${genus.name}', 'needs-removal')">
+                                    ✕ Needs Removal
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="collapse-indicator"></div>
+                </div>
+            `;
+        }
+
+        function createField(label, content, cssClass = '') {
+            if (!content || content.trim() === '') {
+                content = '<span class="no-data">No data provided</span>';
+            }
+            
+            const icon = label.split(' ')[0];
+            const labelText = label.substring(label.indexOf(' ') + 1);
+            
+            return `
+                <div class="field">
+                    <div class="field-label">
+                        <span class="field-icon">${icon}</span>
+                        ${labelText}
+                    </div>
+                    <div class="field-content ${cssClass}">${content}</div>
+                </div>
+            `;
+        }
+
+        function createLink(url, text = null) {
+            if (!url || url.toLowerCase().includes('not available')) return 'Not available';
+            const displayText = text || url;
+            const href = url.startsWith('http') ? url : `https://doi.org/${url}`;
+            return `<a href="${href}" target="_blank">${displayText} ↗</a>`;
+        }
+
+        // Back to top button
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>
