@@ -2162,9 +2162,10 @@
                 return;
             }
 
-            // Add a small delay for touch devices to allow selection to complete
+            // Add a delay for touch devices to allow selection to complete
+            // Longer delay gives users time to finish selecting without popup interrupting
             const isTouchEvent = e.type === 'touchend';
-            const delay = isTouchEvent ? 150 : 0; // Slightly longer delay for touch
+            const delay = isTouchEvent ? 800 : 0; // 800ms for touch, instant for mouse
 
             setTimeout(() => {
                 try {
